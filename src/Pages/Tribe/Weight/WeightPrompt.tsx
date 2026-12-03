@@ -74,7 +74,7 @@ const WeightPrompt = () => {
                             <input
                                 type="number"
                                 inputMode="decimal"
-                                step="0.1"
+                                step="0.01"
                                 min="20"
                                 max="300"
                                 placeholder="e.g. 72.4"
