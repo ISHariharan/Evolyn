@@ -10,6 +10,7 @@ import { Period, formatDate, formatInrWhole, periodRange, toLocalIsoDate, todayL
 import CategoryIcon from "../Transactions/CategoryIcon";
 import { CHART_COLORS, PaceChart, TrendChart } from "./charts";
 import Balances from "./Balances";
+import OwedCard from "./OwedCard";
 import { DashboardSkeleton } from "../Skeletons";
 
 const DASHBOARD_PERIODS: { value: Period; label: string }[] = [
@@ -216,6 +217,7 @@ const ExpensesDashboard = () => {
 
             {/* Balances are "right now", so they sit above the month-based numbers */}
             <Balances userId={userId} />
+            <OwedCard userId={userId} />
 
             {error && <p className="ex-errors" role="alert">{error}</p>}
             {!error && !s && <DashboardSkeleton />}
@@ -276,7 +278,7 @@ const ExpensesDashboard = () => {
 
                             <section className="ex-card">
                                 <h2 className="ex-card__title">Where it went</h2>
-                                <p className="ex-card__sub">Spending by category</p>
+                                <p className="ex-card__sub">Spending by category. Split bills count only your share.</p>
                                 {s.byCategory.length === 0 && <p className="ex-muted">No spending in this period.</p>}
                                 {s.byCategory.map((c) => (
                                     <div key={c.categoryId} className="ex-meter">
@@ -298,7 +300,7 @@ const ExpensesDashboard = () => {
 
                             <section className="ex-card">
                                 <h2 className="ex-card__title">By account</h2>
-                                <p className="ex-card__sub">Money out of each account</p>
+                                <p className="ex-card__sub">Your spending from each account (your share of split bills)</p>
                                 {s.byAccount.length === 0 && <p className="ex-muted">No spending in this period.</p>}
                                 {s.byAccount.map((a) => (
                                     <div key={a.accountId} className="ex-meter">
@@ -359,7 +361,7 @@ const ExpensesDashboard = () => {
                                             <button type="button" className="ex-link" onClick={() => navigate(`/expenses/transactions/${t.transactionId}`)}>
                                                 {t.merchant} <span className="ex-muted-inline">· {formatDate(t.transactionDate)}</span>
                                             </button>
-                                            <span>{formatInrWhole(t.amount)}</span>
+                                            <span>{formatInrWhole(t.myShare ?? t.amount)}</span>
                                         </li>
                                     ))}
                                 </ul>

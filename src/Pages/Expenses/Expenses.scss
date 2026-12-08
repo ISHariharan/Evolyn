@@ -1032,3 +1032,280 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* ── Split expenses and paybacks ─────────────────────── */
+.ex-type-toggle--four { grid-template-columns: repeat(4, 1fr); }
+.ex-type-toggle--four button { min-width: 84px; }
+@media screen and (max-width: 520px) {
+  .ex-type-toggle--four { grid-template-columns: repeat(2, 1fr); display: grid; }
+}
+.ex-type-toggle--compact { margin-bottom: 0; }
+.ex-type-toggle--compact button { min-width: 0; min-height: 36px; white-space: nowrap; font-size: 13px; padding: 0.375rem 0.75rem; }
+
+.ex-btn--small { padding: 0.375rem 0.75rem; font-size: 13px; }
+.ex-field__hint { font-size: 12px; color: var(--text-color); }
+.ex-money--narrow { max-width: 260px; }
+
+.ex-badge--payback { background: var(--info-bg); color: var(--info-title); }
+.ex-amount--payback { color: var(--info-title); font-weight: var(--font-semi-bold); }
+
+.ex-tag {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 999px;
+  background: var(--first-color-light);
+  color: var(--title-color);
+  font-size: 11px;
+  font-weight: var(--font-medium);
+}
+
+.ex-cell-sub {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-color);
+}
+
+/* The "Split this bill" box on the expense form */
+.ex-split {
+  margin-top: 0.25rem;
+  padding: 1rem;
+  border: 1px solid var(--divider);
+  border-radius: 12px;
+
+  &.is-on { background: var(--body-color); }
+  small { display: block; font-size: 12px; color: var(--text-color); }
+}
+
+.ex-split__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ex-split__title {
+  font-size: 14px;
+  font-weight: var(--font-semi-bold);
+  color: var(--title-color);
+}
+
+.ex-split__body {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--divider);
+}
+
+.ex-split__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  > .ex-field { flex: 1 1 180px; }
+}
+
+.ex-split__summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.375rem 1rem;
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 8px;
+  background: var(--container-color);
+  font-size: 13px;
+
+  dt { color: var(--text-color); }
+  dd { margin: 0; text-align: right; font-weight: var(--font-semi-bold); color: var(--title-color); }
+  dd.is-owed { color: var(--info-title); }
+}
+
+.ex-switch {
+  flex: none;
+  display: flex;
+  width: 48px;
+  height: 28px;
+  padding: 3px;
+  border: none;
+  border-radius: 999px;
+  background: var(--text-color-light);
+  cursor: pointer;
+
+  span {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    transition: transform 0.15s ease;
+  }
+
+  &[aria-checked="true"] {
+    background: var(--button-color);
+    span { transform: translateX(20px); }
+  }
+
+  &:focus-visible { outline: 2px solid var(--first-color); outline-offset: 2px; }
+}
+
+.ex-stepper {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  border: 1px solid var(--divider);
+  border-radius: 8px;
+  background: var(--container-color);
+
+  button {
+    width: 44px;
+    height: 40px;
+    border: none;
+    background: none;
+    color: var(--title-color);
+    font-size: 1.1rem;
+    cursor: pointer;
+    &:disabled { opacity: 0.35; cursor: not-allowed; }
+  }
+
+  output {
+    min-width: 2.25rem;
+    text-align: center;
+    font-weight: var(--font-semi-bold);
+    color: var(--title-color);
+  }
+}
+
+.ex-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+
+  .ex-field & input { width: 140px; border-radius: 999px; padding: 0.375rem 0.75rem; font-size: 13px; }
+}
+
+.ex-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: var(--first-color-light);
+  color: var(--title-color);
+  font-size: 13px;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    color: var(--text-color);
+    cursor: pointer;
+    &:hover { color: var(--title-color); }
+  }
+}
+
+/* Paid back: pick whose share */
+.ex-fieldset {
+  border: none;
+  padding: 0;
+  margin: 0 0 1rem;
+
+  legend {
+    padding: 0;
+    margin-bottom: 0.375rem;
+    font-size: 13px;
+    font-weight: var(--font-medium);
+    color: var(--title-color);
+  }
+}
+
+.ex-debt-list { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.ex-debt {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 56px;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+  cursor: pointer;
+
+  &.is-picked { border-color: var(--first-color); background: var(--body-color); }
+  input { width: 18px; height: 18px; flex: none; accent-color: var(--button-color); }
+}
+
+.ex-debt__who {
+  flex: 1;
+  min-width: 0;
+  strong { display: block; font-size: 14px; font-weight: var(--font-medium); color: var(--title-color); }
+  small { display: block; font-size: 12px; color: var(--text-color); }
+}
+
+.ex-debt__amount { font-weight: var(--font-semi-bold); color: var(--info-title); }
+
+/* Details page: the split card spans both columns */
+.ex-split-card { grid-column: 1 / -1; }
+
+.ex-split-card__sub {
+  margin: 1.25rem 0 0.25rem;
+  font-size: 14px;
+  font-weight: var(--font-semi-bold);
+  color: var(--title-color);
+}
+
+.ex-split-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+
+  div { padding: 0.625rem 0.75rem; border-radius: 10px; background: var(--body-color); }
+  span { display: block; font-size: 12px; color: var(--text-color); }
+  strong { font-size: 16px; color: var(--title-color); }
+  .is-owed { background: var(--info-bg); }
+  .is-owed span, .is-owed strong { color: var(--info-title); }
+}
+
+.ex-owed-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.625rem 0;
+    border-top: 1px solid var(--divider);
+  }
+
+  small { display: block; font-size: 12px; color: var(--text-color); }
+  a:not(.ex-btn) { color: inherit; }
+}
+
+.ex-owed-list__name { font-size: 14px; font-weight: var(--font-medium); color: var(--title-color); }
+.ex-owed-list__end {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  strong { color: var(--info-title); }
+}
+
+.ex-hint--flat { margin: 1rem 0 0; }
+
+/* Dashboard: Owed to you */
+.ex-owed { margin-bottom: 1.25rem; }
+.ex-owed__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+  .ex-card__title { margin-bottom: 0.25rem; }
+}
+.ex-owed__total { font-size: 1.375rem; font-weight: var(--font-semi-bold); color: var(--info-title); }

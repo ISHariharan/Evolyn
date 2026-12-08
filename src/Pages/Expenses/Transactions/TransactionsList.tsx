@@ -9,6 +9,7 @@ import { getCategories } from "../../../API/Expenses/Categories/api";
 import { Category } from "../../../API/Expenses/Categories/types";
 import {
     Page,
+    TYPE_LABELS,
     Transaction,
     TransactionKind,
     paymentMethodLabel,
@@ -93,7 +94,9 @@ const TransactionsList = () => {
 
     // Only the categories that fit the current tab
     const categoryOptions =
-        tab === "ALL" ? categories : tab === "TRANSFER" ? [] : categories.filter((c) => c.type === tab);
+        tab === "ALL" ? categories
+            : tab === "TRANSFER" || tab === "PAYBACK" ? []
+            : categories.filter((c) => c.type === tab);
 
     const handleDelete = async (t: Transaction) => {
         if (!window.confirm(`Delete ${t.merchant} (${formatInr(t.amount)})? This cannot be undone.`)) return;
@@ -129,7 +132,7 @@ const TransactionsList = () => {
 
             <section className="ex-card">
                 <div className="ex-tabs" role="tablist">
-                    {(["ALL", "EXPENSE", "INCOME", "TRANSFER"] as Tab[]).map((t) => (
+                    {(["ALL", "EXPENSE", "INCOME", "TRANSFER", "PAYBACK"] as Tab[]).map((t) => (
                         <button
                             key={t}
                             type="button"
@@ -138,7 +141,7 @@ const TransactionsList = () => {
                             className={tab === t ? "is-active" : ""}
                             onClick={() => changeFilter(() => { setTab(t); setCategory(""); })}
                         >
-                            {t === "ALL" ? "All" : t === "EXPENSE" ? "Expense" : t === "INCOME" ? "Income" : "Transfer"}
+                            {t === "ALL" ? "All" : TYPE_LABELS[t]}
                         </button>
                     ))}
                 </div>
@@ -216,7 +219,13 @@ const TransactionsList = () => {
                                 {items.map((t) => (
                                     <tr key={t.transactionId} onClick={() => navigate(`/expenses/transactions/${t.transactionId}`)}>
                                         <td>{formatDate(t.transactionDate)}</td>
-                                        <td>{t.merchant}</td>
+                                        <td>
+                                            {t.merchant}
+                                            {t.splitPeople && <span className="ex-tag">Split {t.splitPeople} ways</span>}
+                                            {t.type === "PAYBACK" && t.paybackFor && (
+                                                <small className="ex-cell-sub">For {t.paybackFor}</small>
+                                            )}
+                                        </td>
                                         <td>
                                             <span className="ex-category">
                                                 <CategoryIcon icon={t.categoryIcon} color={t.categoryColor} />
@@ -231,11 +240,18 @@ const TransactionsList = () => {
                                         </td>
                                         <td>{paymentMethodLabel(t.paymentMethod)}</td>
                                         <td className={`ex-num ex-amount--${t.type.toLowerCase()}`}>
-                                            {formatInr(t.amount)}
+                                            {t.myShare != null ? (
+                                                <>
+                                                    {formatInr(t.myShare)}
+                                                    <small className="ex-cell-sub">paid {formatInr(t.amount)}</small>
+                                                </>
+                                            ) : (
+                                                formatInr(t.amount)
+                                            )}
                                         </td>
                                         <td>
                                             <span className={`ex-badge ex-badge--${t.type.toLowerCase()}`}>
-                                                {t.type === "EXPENSE" ? "Expense" : t.type === "INCOME" ? "Income" : "Transfer"}
+                                                {TYPE_LABELS[t.type]}
                                             </span>
                                         </td>
                                         <td onClick={(e) => e.stopPropagation()}>

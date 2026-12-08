@@ -336,7 +336,7 @@ const Recent = ({ d }: { d: HomeData }) => {
             // Transactions carry a date, not a time: sort them by when they were added within the day
             sortKey: `${t.transactionDate}T${new Date(t.createdAt).toTimeString().slice(0, 8)}`,
             when: whenLabel(t.transactionDate, null),
-            text: `${t.merchant || t.categoryName || "Transfer"}${t.type === "TRANSFER" ? "" : ` · ${t.categoryName}`} · ${t.type === "INCOME" ? "+" : ""}${formatInrWhole(t.amount)}`,
+            text: `${t.merchant || t.categoryName || "Transfer"}${t.type === "TRANSFER" || t.type === "PAYBACK" ? "" : ` · ${t.categoryName}`} · ${t.type === "INCOME" || t.type === "PAYBACK" ? "+" : ""}${formatInrWhole(t.myShare ?? t.amount)}${t.myShare != null ? " (your share)" : ""}`,
             mod: "expenses" as const,
             to: `/expenses/transactions/${t.transactionId}`,
         })),

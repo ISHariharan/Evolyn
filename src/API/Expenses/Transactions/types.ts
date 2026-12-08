@@ -4,7 +4,9 @@ export type TransactionType = "EXPENSE" | "INCOME";
 // A transaction can also be a TRANSFER between two of your own accounts
 // (paying a card bill, withdrawing cash, topping up a wallet). It has no category
 // and isn't counted as income or spending.
-export type TransactionKind = TransactionType | "TRANSFER";
+// PAYBACK is a friend paying back their share of a split bill you paid: money into
+// an account that isn't income.
+export type TransactionKind = TransactionType | "TRANSFER" | "PAYBACK";
 
 export type PaymentMethod = "UPI" | "CREDIT_CARD" | "DEBIT_CARD" | "NET_BANKING" | "CASH";
 
@@ -19,6 +21,21 @@ export interface TransactionInput {
     merchant: string;
     notes?: string;
     paymentMethod: PaymentMethod;
+    // Split EXPENSE only: amount is the whole bill you paid, myShare your part of it
+    // (what spending reports count). splitPeople includes you; splitNames are who owes you.
+    myShare?: number;
+    splitPeople?: number;
+    splitNames?: string[];
+    debtId?: string; // PAYBACK only: whose share this pays back
+}
+
+// One friend's part of a split bill
+export interface Debt {
+    debtId: string;
+    name: string | null; // null when no names were given: show "Friends"
+    amount: number;
+    paid: number;
+    remaining: number;
 }
 
 // What Evolyn-API returns for each saved row
@@ -34,7 +51,31 @@ export interface Transaction extends TransactionInput {
     source: "MANUAL" | "SMS" | "STATEMENT";
     createdAt: string;
     updatedAt: string;
+    myShare: number | null;
+    splitPeople: number | null;
+    debtId: string | null;
+    debtName: string | null; // PAYBACK: who paid you back
+    paybackForId: string | null; // PAYBACK: the split expense
+    paybackFor: string | null; // PAYBACK: that expense's merchant
+    debts: Debt[] | null; // split EXPENSE, when one transaction is fetched; null in lists
 }
+
+// GET /transactions/owed: what friends still owe you, newest bill first
+export interface OwedItem extends Debt {
+    transactionId: string;
+    merchant: string;
+    transactionDate: string;
+}
+
+export interface Owed {
+    total: number;
+    people: number;
+    bills: number;
+    items: OwedItem[];
+}
+
+// What a row counts as in spending: your share of a split bill, else the whole amount
+export const spentAmount = (t: Pick<Transaction, "amount" | "myShare">) => Number(t.myShare ?? t.amount);
 
 export interface TransactionFilters {
     type?: TransactionKind;
@@ -66,3 +107,12 @@ export const PAYMENT_METHODS: { value: PaymentMethod; label: string }[] = [
 
 export const paymentMethodLabel = (value: string) =>
     PAYMENT_METHODS.find((m) => m.value === value)?.label ?? value;
+
+export const TYPE_LABELS: Record<TransactionKind, string> = {
+    EXPENSE: "Expense",
+    INCOME: "Income",
+    TRANSFER: "Transfer",
+    PAYBACK: "Paid back",
+};
+
+export const debtLabel = (name: string | null) => name ?? "Friends";
